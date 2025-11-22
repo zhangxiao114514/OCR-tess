@@ -1,6 +1,6 @@
 from typing import Dict, List
 from datetime import datetime
-import json
+from flask import render_template
 
 class ReportGenerator:
     """评分报告生成器"""
@@ -54,85 +54,9 @@ class ReportGenerator:
     
     def _generate_html_report(self, student_info: Dict, score_data: Dict) -> str:
         """生成HTML格式报告"""
-        # 学生信息部分
-        report = f"""
-        <div class="student-info">
-            <h3>{student_info['name']}</h3>
-            <p>学号: {student_info['id']} | 班级: {student_info['class']}</p>
-            <p>批改日期: {datetime.now().strftime('%Y-%m-%d')}</p>
-        </div>
-        
-        <div class="score-summary">
-            <h4>成绩统计</h4>
-            <p class="total-score">总分: <strong>{score_data['total_score']:.1f}</strong></p>
-            <div class="type-scores">
-        """
-        
-        # 各题型得分
-        for q_type, score in score_data['type_scores'].items():
-            report += f"<p>{q_type}得分: {score:.1f}</p>"
-        
-        report += """
-            </div>
-        </div>
-        
-        <div class="wrong-questions">
-            <h4>错题分析</h4>
-        """
-        
-        # 错题分析
-        for q_type, wrongs in score_data['wrong_questions'].items():
-            report += f"<h5>{q_type}错题: {len(wrongs)}道</h5>"
-            for wrong in wrongs:
-                report += f"""
-                <div class="wrong-question">
-                    <p>题号{wrong['question_id']}: {wrong['error_type']} (分值: {wrong['weight']})</p>
-                </div>
-                """
-        
-        report += """
-        </div>
-        
-        <div class="chart-container">
-            <canvas id="scoreChart"></canvas>
-        </div>
-        
-        <script>
-            // 图表数据
-            const chartData = {
-                labels: """ + json.dumps(list(score_data['type_scores'].keys())) + """,
-                datasets: [{
-                    label: '各题型得分',
-                    data: """ + json.dumps(list(score_data['type_scores'].values())) + """,
-                    backgroundColor: [
-                        'rgba(255, 99, 132, 0.2)',
-                        'rgba(54, 162, 235, 0.2)',
-                        'rgba(255, 206, 86, 0.2)'
-                    ],
-                    borderColor: [
-                        'rgba(255, 99, 132, 1)',
-                        'rgba(54, 162, 235, 1)',
-                        'rgba(255, 206, 86, 1)'
-                    ],
-                    borderWidth: 1
-                }]
-            };
-            
-            // 初始化图表
-            const ctx = document.getElementById('scoreChart').getContext('2d');
-            new Chart(ctx, {
-                type: 'bar',
-                data: chartData,
-                options: {
-                    responsive: true,
-                    scales: {
-                        y: {
-                            beginAtZero: true
-                        }
-                    }
-                }
-            });
-        </script>
-        """
-        
-        return report
+        return render_template(
+            'report.html',
+            student_info=student_info,
+            score_data=score_data,
+            report_date=datetime.now().strftime('%Y-%m-%d')
+        )

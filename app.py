@@ -5,6 +5,7 @@ from pathlib import Path
 from grading.answer_parser import AnswerParser
 from grading.score_calculator import ScoreCalculator
 from grading.report_generator import ReportGenerator
+from utils.data_loader import load_sample_data
 import json
 
 app = Flask(__name__)
@@ -50,11 +51,8 @@ def upload_file():
 def grade_paper():
     data = request.json
     try:
-        # 加载标准答案和权重
-        with open('sample_data/standard_answers.json', encoding='utf-8') as f:
-            standard_answers = json.load(f)
-        with open('sample_data/question_weights.json', encoding='utf-8') as f:
-            question_weights = json.load(f)
+        # 加载标准答案和权重（自动识别 sample_data，缺失时会生成默认示例）
+        standard_answers, question_weights, _ = load_sample_data('sample_data', generate_if_missing=True)
         
         # 初始化评分组件
         parser = AnswerParser(standard_answers)

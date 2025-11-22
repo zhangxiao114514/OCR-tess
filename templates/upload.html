@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>试卷批改系统</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        form { margin-top: 20px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; }
+        input[type="file"] { padding: 8px; }
+        button { 
+            padding: 10px 15px; 
+            background: #007bff; 
+            color: white; 
+            border: none; 
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>试卷批改系统</h1>
+        <form action="/grade" method="post" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="student_answers">上传学生答卷(JSON):</label>
+                <input type="file" id="student_answers" name="student_answers" accept=".json" required>
+            </div>
+            <div class="form-group">
+                <label for="standard_answers">上传标准答案(JSON):</label>
+                <input type="file" id="standard_answers" name="standard_answers" accept=".json" required>
+            </div>
+            <div class="form-group">
+                <label for="question_weights">上传题目权重(JSON):</label>
+                <input type="file" id="question_weights" name="question_weights" accept=".json" required>
+            </div>
+            <button type="submit">开始批改</button>
+        </form>
+    </div>
+</body>
+</html>

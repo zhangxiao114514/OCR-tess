@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>成绩报告</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 20px;
+        }
+        .student-info {
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .score-summary, .wrong-questions {
+            margin-bottom: 30px;
+        }
+        .total-score {
+            font-size: 1.2em;
+            margin: 15px 0;
+        }
+        .chart-container {
+            max-width: 600px;
+            margin: 20px auto;
+        }
+        .wrong-question {
+            margin: 5px 0;
+            padding: 5px;
+            background: #f9f9f9;
+        }
+    </style>
+</head>
+<body>
+    <div class="student-info">
+        <h3>{{ student_info.name }}</h3>
+        <p>学号: {{ student_info.id }} | 班级: {{ student_info.class }}</p>
+        <p>批改日期: {{ report_date }}</p>
+    </div>
+    
+    <div class="score-summary">
+        <h4>成绩统计</h4>
+        <p class="total-score">总分: <strong>{{ "%.1f"|format(score_data.total_score) }}</strong></p>
+        <div class="type-scores">
+            {% for q_type, score in score_data.type_scores.items() %}
+            <p>{{ q_type }}得分: {{ "%.1f"|format(score) }}</p>
+            {% endfor %}
+        </div>
+    </div>
+    
+    {% if score_data.wrong_questions %}
+    <div class="wrong-questions">
+        <h4>错题分析</h4>
+        {% for q_type, wrongs in score_data.wrong_questions.items() %}
+        <h5>{{ q_type }}错题: {{ wrongs|length }}道</h5>
+        {% for wrong in wrongs %}
+        <div class="wrong-question">
+            <p>题号{{ wrong.question_id }}: {{ wrong.error_type }} (分值: {{ wrong.weight }})</p>
+        </div>
+        {% endfor %}
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <div class="chart-container">
+        <canvas id="scoreChart"></canvas>
+    </div>
+    
+    <script>
+        // 初始化图表
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctx = document.getElementById('scoreChart').getContext('2d');
+            const chartData = {
+                labels: JSON.parse('{{ score_data.type_scores.keys()|list|tojson|safe }}'),
+                datasets: [{
+                    label: '各题型得分',
+                    data: JSON.parse('{{ score_data.type_scores.values()|list|tojson|safe }}'),
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.2)',
+                        'rgba(54, 162, 235, 0.2)',
+                        'rgba(255, 206, 86, 0.2)'
+                    ],
+                    borderColor: [
+                        'rgba(255, 99, 132, 1)',
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(255, 206, 86, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            };
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: chartData,
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
