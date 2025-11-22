@@ -1,0 +1,9 @@
+{
+    "choice_1": "A",
+    "choice_2": "B",
+    "choice_3": "C",
+    "fill_1": "Python",
+    "fill_2": "面向对象",
+    "short_1": "Python是一种解释型语言",
+    "short_2": "列表是可变的，元组是不可变的"
+}
