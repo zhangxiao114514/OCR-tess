@@ -28,7 +28,13 @@ class ReportGenerator:
         :return: 生成的报告内容
         """
         generator = self.templates.get(self.template, self._generate_text_report)
-        return generator(student_info, score_data)
+        # Normalize score_data to plain structures for templates/JSON
+        normalized = {
+            'total_score': float(score_data.get('total_score', 0.0)),
+            'type_scores': dict(score_data.get('type_scores', {})),
+            'wrong_questions': {k: list(v) for k, v in score_data.get('wrong_questions', {}).items()}
+        }
+        return generator(student_info, normalized)
     
     def _generate_text_report(self, student_info: Dict, score_data: Dict) -> str:
         """生成文本格式报告"""

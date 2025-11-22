@@ -1,6 +1,38 @@
 import json
 from pathlib import Path
 from typing import Tuple, Dict
+from jsonschema import validate, ValidationError
+
+# JSON Schemas for basic validation
+_STANDARD_SCHEMA = {
+    "type": "object",
+    "patternProperties": {
+        "^.+$": {"type": "string"}
+    },
+    "additionalProperties": True
+}
+
+_WEIGHTS_SCHEMA = {
+    "type": "object",
+    "patternProperties": {
+        "^.+$": {
+            "type": "object",
+            "patternProperties": {"^.+$": {"type": "number"}}
+        }
+    },
+    "additionalProperties": True
+}
+
+_STUDENTS_SCHEMA = {
+    "type": "object",
+    "patternProperties": {
+        "^.+$": {
+            "type": "object",
+            "patternProperties": {"^.+$": {"type": "string"}}
+        }
+    },
+    "additionalProperties": True
+}
 
 
 def _read_json(path: Path) -> Dict:
@@ -69,4 +101,13 @@ def load_sample_data(dir_path: str = 'sample_data', generate_if_missing: bool = 
     standard = _read_json(standard_path)
     weights = _read_json(weights_path)
     students = _read_json(student_path)
+
+    # 验证 JSON 结构
+    try:
+        validate(instance=standard, schema=_STANDARD_SCHEMA)
+        validate(instance=weights, schema=_WEIGHTS_SCHEMA)
+        validate(instance=students, schema=_STUDENTS_SCHEMA)
+    except ValidationError as e:
+        raise ValueError(f"Sample data validation error: {e.message}")
+
     return standard, weights, students
